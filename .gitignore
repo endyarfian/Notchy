@@ -1,0 +1,15 @@
+# Visual Studio / .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.cache
+*.pdb
+*.log
+artifacts/
+publish/
+AppPackages/
+BundleArtifacts/
+.DS_Store
+Thumbs.db
