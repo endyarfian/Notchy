@@ -207,16 +207,19 @@ public sealed partial class MainWindow : Window
 
     private void UpdateIslandShape(int width, int height)
     {
-        // Direct translation of the supplied Canvas drawNotch() path.
-        // The notch body is inset by earRadius so both upper ear curves
-        // remain inside the transparent window bounds and are visible.
+        // Canvas-equivalent implementation of drawNotch():
+        // the notch spans the full surface width, with 12px ear and
+        // lower corner radii. Rebuild it for both compact and expanded sizes.
         const double earRadius = 12;
-        const double bottomRadius = 26;
+        const double bottomRadius = 12;
 
-        double leftX = earRadius;
-        double rightX = width - earRadius;
-        double bottomY = height;
+        double centerX = width / 2.0;
+        double notchWidth = width - (earRadius * 2);
+        double halfW = notchWidth / 2.0;
+        double leftX = centerX - halfW;
+        double rightX = centerX + halfW;
         double topY = 0;
+        double bottomY = height;
 
         var figure = new PathFigure
         {
@@ -224,48 +227,43 @@ public sealed partial class MainWindow : Window
             IsClosed = true
         };
 
-        // 1. Upper-left inverse ear curve:
-        // quadraticCurveTo(leftX, topY, leftX, topY + earRadius)
+        // ctx.quadraticCurveTo(leftX, topY, leftX, topY + earRadius)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(leftX, topY),
             Point2 = new Windows.Foundation.Point(leftX, topY + earRadius)
         });
 
-        // Left wall.
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(leftX, bottomY - bottomRadius)
         });
 
-        // 2. Lower-left rounded corner.
+        // ctx.quadraticCurveTo(leftX, bottomY, leftX + bottomRadius, bottomY)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(leftX, bottomY),
             Point2 = new Windows.Foundation.Point(leftX + bottomRadius, bottomY)
         });
 
-        // Bottom edge.
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(rightX - bottomRadius, bottomY)
         });
 
-        // 3. Lower-right rounded corner.
+        // ctx.quadraticCurveTo(rightX, bottomY, rightX, bottomY - bottomRadius)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(rightX, bottomY),
             Point2 = new Windows.Foundation.Point(rightX, bottomY - bottomRadius)
         });
 
-        // Right wall.
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(rightX, topY + earRadius)
         });
 
-        // 4. Upper-right inverse ear curve:
-        // quadraticCurveTo(rightX, topY, rightX + earRadius, topY)
+        // ctx.quadraticCurveTo(rightX, topY, rightX + earRadius, topY)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(rightX, topY),
@@ -274,6 +272,9 @@ public sealed partial class MainWindow : Window
 
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
+
+        IslandShape.Width = width;
+        IslandShape.Height = height;
         IslandShape.Data = geometry;
     }
 
