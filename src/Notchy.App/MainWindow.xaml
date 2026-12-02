@@ -14,10 +14,10 @@
               VerticalAlignment="Top">
             <Path x:Name="IslandShape"
                   Fill="#FF050507"
-                  Stretch="Fill"
+                  Stretch="None"
                   IsHitTestVisible="False"
-                  HorizontalAlignment="Stretch"
-                  VerticalAlignment="Stretch" />
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top" />
             <Grid>
                 <Grid x:Name="Header"
                       Padding="22,0"
