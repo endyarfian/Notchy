@@ -274,6 +274,17 @@ public sealed partial class MainWindow : Window
         int screenWidth = GetSystemMetrics(SmCxScreen);
         int left = Math.Max(0, (screenWidth - width) / 2);
 
+        // Clip the native HWND itself; a XAML Path alone cannot make the
+        // WinUI window's rectangular surface transparent at its corners.
+        IntPtr windowRegion = CreateRoundRectRgn(0, 0, width + 1, height + 1, 52, 52);
+        if (windowRegion != IntPtr.Zero)
+        {
+            if (SetWindowRgn(hwnd, windowRegion, true) == 0)
+            {
+                DeleteObject(windowRegion);
+            }
+        }
+
         SetWindowPos(
             hwnd,
             HwndTopmost,
@@ -319,6 +330,22 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int nIndex);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateRoundRectRgn(
+        int left,
+        int top,
+        int right,
+        int bottom,
+        int ellipseWidth,
+        int ellipseHeight);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool redraw);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeleteObject(IntPtr hObject);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref Margins pMarInset);
