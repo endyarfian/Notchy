@@ -199,74 +199,69 @@ public sealed partial class MainWindow : Window
 
     private void UpdateIslandShape(int width, int height)
     {
-        // Geometry follows the user's SVG path (viewBox 0 0 320 44).
-        // X is scaled to the window width; the top ear curves keep their
-        // 12px / 26px profile while the side walls grow with expanded height.
-        double sx = width / 320.0;
-        double x72 = 72 * sx;
-        double x84 = 84 * sx;
-        double x96 = 96 * sx;
-        double x224 = 224 * sx;
-        double x236 = 236 * sx;
-        double x248 = 248 * sx;
+        // Direct translation of the supplied Canvas drawNotch() path.
+        // The notch body is inset by earRadius so both upper ear curves
+        // remain inside the transparent window bounds and are visible.
+        const double earRadius = 12;
+        const double bottomRadius = 26;
 
-        const double topCurveEnd = 12;
-        const double sideStart = 26;
-        const double bottomInset = 6;
-        const double bottomCornerRadius = 12;
-
-        double bottomY = Math.Max(sideStart + bottomCornerRadius, height - bottomInset);
-        double cornerStartY = bottomY - bottomCornerRadius;
+        double leftX = earRadius;
+        double rightX = width - earRadius;
+        double bottomY = height;
+        double topY = 0;
 
         var figure = new PathFigure
         {
-            StartPoint = new Windows.Foundation.Point(x72, 0),
+            StartPoint = new Windows.Foundation.Point(leftX - earRadius, topY),
             IsClosed = true
         };
 
-        // Left inverse ear: Q 84 0 84 12, then a short vertical wall.
+        // 1. Upper-left inverse ear curve:
+        // quadraticCurveTo(leftX, topY, leftX, topY + earRadius)
         figure.Segments.Add(new QuadraticBezierSegment
         {
-            Point1 = new Windows.Foundation.Point(x84, 0),
-            Point2 = new Windows.Foundation.Point(x84, topCurveEnd)
-        });
-        figure.Segments.Add(new LineSegment
-        {
-            Point = new Windows.Foundation.Point(x84, cornerStartY)
+            Point1 = new Windows.Foundation.Point(leftX, topY),
+            Point2 = new Windows.Foundation.Point(leftX, topY + earRadius)
         });
 
-        // Lower-left rounded transition into the bottom edge.
+        // Left wall.
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(leftX, bottomY - bottomRadius)
+        });
+
+        // 2. Lower-left rounded corner.
         figure.Segments.Add(new QuadraticBezierSegment
         {
-            Point1 = new Windows.Foundation.Point(x84, bottomY),
-            Point2 = new Windows.Foundation.Point(x96, bottomY)
-        });
-        figure.Segments.Add(new LineSegment
-        {
-            Point = new Windows.Foundation.Point(x224, bottomY)
+            Point1 = new Windows.Foundation.Point(leftX, bottomY),
+            Point2 = new Windows.Foundation.Point(leftX + bottomRadius, bottomY)
         });
 
-        // Mirrored lower-right rounded transition and side wall.
+        // Bottom edge.
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(rightX - bottomRadius, bottomY)
+        });
+
+        // 3. Lower-right rounded corner.
         figure.Segments.Add(new QuadraticBezierSegment
         {
-            Point1 = new Windows.Foundation.Point(x236, bottomY),
-            Point2 = new Windows.Foundation.Point(x236, cornerStartY)
-        });
-        figure.Segments.Add(new LineSegment
-        {
-            Point = new Windows.Foundation.Point(x236, sideStart)
+            Point1 = new Windows.Foundation.Point(rightX, bottomY),
+            Point2 = new Windows.Foundation.Point(rightX, bottomY - bottomRadius)
         });
 
+        // Right wall.
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(x236, topCurveEnd)
+            Point = new Windows.Foundation.Point(rightX, topY + earRadius)
         });
 
-        // Right inverse ear: Q 236 0 248 0.
+        // 4. Upper-right inverse ear curve:
+        // quadraticCurveTo(rightX, topY, rightX + earRadius, topY)
         figure.Segments.Add(new QuadraticBezierSegment
         {
-            Point1 = new Windows.Foundation.Point(x236, 0),
-            Point2 = new Windows.Foundation.Point(x248, 0)
+            Point1 = new Windows.Foundation.Point(rightX, topY),
+            Point2 = new Windows.Foundation.Point(rightX + earRadius, topY)
         });
 
         var geometry = new PathGeometry();
