@@ -205,26 +205,29 @@ public sealed partial class MainWindow : Window
         AnimateSurface(targetWidth, targetHeight);
     }
 
-    private void UpdateIslandShape(int width, int height)
+    private void UpdateIslandShape(int surfaceWidth, int surfaceHeight)
     {
-        // Canvas-equivalent implementation of drawNotch():
-        // the notch spans the full surface width, with 12px ear and
-        // lower corner radii. Rebuild it for both compact and expanded sizes.
-        const double earRadius = 12;
-        const double bottomRadius = 12;
+        // Direct WinUI translation of the supplied Canvas drawNotch().
+        // The Canvas is the whole island surface. The notch body spans
+        // surfaceWidth - 2 * earRadius, so the two ear curves meet the
+        // left and right edges of the surface exactly.
+        const double earRadius = 12.0;
+        const double bottomRadius = 12.0;
 
-        double centerX = width / 2.0;
-        double notchWidth = width - (earRadius * 2);
+        double centerX = surfaceWidth / 2.0;
+        double notchWidth = surfaceWidth - (2.0 * earRadius);
         double halfW = notchWidth / 2.0;
         double leftX = centerX - halfW;
         double rightX = centerX + halfW;
-        double topY = 0;
-        double bottomY = height;
+        double topY = 0.0;
+        double bottomY = topY + surfaceHeight;
 
         var figure = new PathFigure
         {
+            // ctx.moveTo(leftX - earRadius, topY)
             StartPoint = new Windows.Foundation.Point(leftX - earRadius, topY),
-            IsClosed = true
+            IsClosed = true,
+            IsFilled = true
         };
 
         // ctx.quadraticCurveTo(leftX, topY, leftX, topY + earRadius)
@@ -234,6 +237,7 @@ public sealed partial class MainWindow : Window
             Point2 = new Windows.Foundation.Point(leftX, topY + earRadius)
         });
 
+        // ctx.lineTo(leftX, bottomY - bottomRadius)
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(leftX, bottomY - bottomRadius)
@@ -246,6 +250,7 @@ public sealed partial class MainWindow : Window
             Point2 = new Windows.Foundation.Point(leftX + bottomRadius, bottomY)
         });
 
+        // ctx.lineTo(rightX - bottomRadius, bottomY)
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(rightX - bottomRadius, bottomY)
@@ -258,6 +263,7 @@ public sealed partial class MainWindow : Window
             Point2 = new Windows.Foundation.Point(rightX, bottomY - bottomRadius)
         });
 
+        // ctx.lineTo(rightX, topY + earRadius)
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(rightX, topY + earRadius)
@@ -273,8 +279,10 @@ public sealed partial class MainWindow : Window
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
 
-        IslandShape.Width = width;
-        IslandShape.Height = height;
+        // Keep the path in the same coordinate space as the Canvas surface.
+        IslandShape.Stretch = Stretch.None;
+        IslandShape.Width = surfaceWidth;
+        IslandShape.Height = surfaceHeight;
         IslandShape.Data = geometry;
     }
 
