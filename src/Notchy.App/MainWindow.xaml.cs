@@ -197,9 +197,9 @@ public sealed partial class MainWindow : Window
             ResizeAndCenter(ExpandedWidth, ExpandedHeight);
         }
 
-        Header.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
         if (expanded)
         {
+            Header.Visibility = Visibility.Collapsed;
             ExpandedPanel.Visibility = Visibility.Visible;
         }
 
@@ -229,8 +229,8 @@ public sealed partial class MainWindow : Window
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width - topRadius + inverseDepth, 0),
-            Point2 = new Windows.Foundation.Point(width, inverseDepth),
+            Point1 = new Windows.Foundation.Point(width - topRadius, topRadius - inverseDepth),
+            Point2 = new Windows.Foundation.Point(width - inverseDepth, topRadius),
             Point3 = new Windows.Foundation.Point(width, topRadius)
         });
 
@@ -334,6 +334,7 @@ public sealed partial class MainWindow : Window
             if (!expanded)
             {
                 ExpandedPanel.Visibility = Visibility.Collapsed;
+                Header.Visibility = Visibility.Visible;
                 ResizeAndCenter(CompactWidth, CompactHeight);
             }
         };
