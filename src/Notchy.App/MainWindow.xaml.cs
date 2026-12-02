@@ -44,6 +44,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Title = "Notchy";
+        InitializePageNavigation();
 
         _collapseTimer = new DispatcherTimer
         {

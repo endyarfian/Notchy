@@ -87,6 +87,7 @@
                       Padding="22,8,22,18">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
@@ -102,8 +103,26 @@
                                    FontSize="11" />
                     </StackPanel>
 
-                    <Grid Grid.Row="1"
-                          Margin="0,17,0,15">
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                Margin="0,16,0,0">
+                        <Button Content="Overview" Tag="overview" Click="OnPageTabClicked"
+                                Padding="12,7" FontSize="10" Background="#FF343640"
+                                Foreground="#FFF4F4F6" BorderThickness="0" CornerRadius="9" />
+                        <Button Content="Music" Tag="music" Click="OnPageTabClicked"
+                                Padding="12,7" FontSize="10" Background="#FF24262D"
+                                Foreground="#FFB7B8C0" BorderThickness="0" CornerRadius="9" />
+                        <Button Content="Focus" Tag="focus" Click="OnPageTabClicked"
+                                Padding="12,7" FontSize="10" Background="#FF24262D"
+                                Foreground="#FFB7B8C0" BorderThickness="0" CornerRadius="9" />
+                        <Button Content="System" Tag="system" Click="OnPageTabClicked"
+                                Padding="12,7" FontSize="10" Background="#FF24262D"
+                                Foreground="#FFB7B8C0" BorderThickness="0" CornerRadius="9" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="2"
+                          Margin="0,12,0,15">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="10" />
@@ -117,12 +136,14 @@
                                 CornerRadius="12"
                                 Padding="12">
                             <StackPanel Spacing="5">
-                                <TextBlock Text="MEDIA"
+                                <TextBlock x:Name="CardOneLabel"
+                                           Text="MEDIA"
                                            Foreground="#FF92949E"
                                            FontSize="9"
                                            FontWeight="SemiBold"
                                            CharacterSpacing="75" />
-                                <TextBlock Text="Ready for music"
+                                <TextBlock x:Name="CardOneValue"
+                                           Text="Ready for music"
                                            Foreground="#FFF4F4F6"
                                            FontSize="11"
                                            FontWeight="Medium"
@@ -135,12 +156,14 @@
                                 CornerRadius="12"
                                 Padding="12">
                             <StackPanel Spacing="5">
-                                <TextBlock Text="FOCUS"
+                                <TextBlock x:Name="CardTwoLabel"
+                                           Text="FOCUS"
                                            Foreground="#FF92949E"
                                            FontSize="9"
                                            FontWeight="SemiBold"
                                            CharacterSpacing="75" />
-                                <TextBlock Text="Make time count"
+                                <TextBlock x:Name="CardTwoValue"
+                                           Text="Make time count"
                                            Foreground="#FFF4F4F6"
                                            FontSize="11"
                                            FontWeight="Medium"
@@ -153,12 +176,14 @@
                                 CornerRadius="12"
                                 Padding="12">
                             <StackPanel Spacing="5">
-                                <TextBlock Text="SYSTEM"
+                                <TextBlock x:Name="CardThreeLabel"
+                                           Text="SYSTEM"
                                            Foreground="#FF92949E"
                                            FontSize="9"
                                            FontWeight="SemiBold"
                                            CharacterSpacing="75" />
-                                <TextBlock Text="Hardware monitor"
+                                <TextBlock x:Name="CardThreeValue"
+                                           Text="Hardware monitor"
                                            Foreground="#FFF4F4F6"
                                            FontSize="11"
                                            FontWeight="Medium"
@@ -167,7 +192,7 @@
                         </Border>
                     </Grid>
 
-                    <Grid Grid.Row="2">
+                    <Grid Grid.Row="3">
                         <TextBlock x:Name="InteractionHint"
                                    Text="Hover to preview · click the header to keep open"
                                    Foreground="#FF777984"
