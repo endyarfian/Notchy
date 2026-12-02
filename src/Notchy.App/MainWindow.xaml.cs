@@ -197,7 +197,7 @@ public sealed partial class MainWindow : Window
             $"L {radius},{height} " +
             $"A {radius},{radius} 0 0 0 0,{height - radius} " +
             $"L 0,{radius} " +
-            $"A {radius},{radius} 0 0 1 {radius},0 Z");
+            $"A {radius},{radius} 0 0 1 {radius},0 Z";
 
         IslandShape.Data = Geometry.Parse(geometry);
     }
