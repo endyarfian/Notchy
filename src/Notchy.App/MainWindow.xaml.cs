@@ -15,7 +15,7 @@ public sealed partial class MainWindow : Window
     private const long WsMinimizeBox = 0x00020000L;
     private const long WsMaximizeBox = 0x00010000L;
     private const long WsSysMenu = 0x00080000L;
-    private const long WsPopup = unchecked((long)0x80000000);
+    private const long WsPopup = 0x80000000L;
 
     private const long WsExToolWindow = 0x00000080L;
     private const long WsExAppWindow = 0x00040000L;
