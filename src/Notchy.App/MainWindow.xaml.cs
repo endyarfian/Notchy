@@ -199,59 +199,62 @@ public sealed partial class MainWindow : Window
 
     private void UpdateIslandShape(int width, int height)
     {
-        const double topRadius = 24;
+        // The top edge is flush with the display bezel. Each upper shoulder
+        // curves inward toward the body of the island (the inverse ear curve).
+        const double earDepth = 24;
         const double bottomRadius = 26;
-        const double curve = 13.25;
+        const double bottomControl = 14;
 
         var figure = new PathFigure
         {
-            StartPoint = new Windows.Foundation.Point(topRadius, 0),
+            StartPoint = new Windows.Foundation.Point(0, 0),
             IsClosed = true
         };
 
-        // Top-right inverse corner: the curve bends into the island surface.
+        // Flat bezel edge, with a concave transition into the right side.
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(width - topRadius, 0)
+            Point = new Windows.Foundation.Point(width, 0)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width - topRadius + curve, curve),
-            Point2 = new Windows.Foundation.Point(width - curve, topRadius - curve),
-            Point3 = new Windows.Foundation.Point(width, topRadius)
+            Point1 = new Windows.Foundation.Point(width - earDepth * 0.18, 0),
+            Point2 = new Windows.Foundation.Point(width - earDepth, earDepth * 0.18),
+            Point3 = new Windows.Foundation.Point(width - earDepth, earDepth)
         });
 
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(width, height - bottomRadius)
+            Point = new Windows.Foundation.Point(width - earDepth, height - bottomRadius)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width, height - bottomRadius + 14),
-            Point2 = new Windows.Foundation.Point(width - bottomRadius + 14, height),
-            Point3 = new Windows.Foundation.Point(width - bottomRadius, height)
-        });
-        figure.Segments.Add(new LineSegment
-        {
-            Point = new Windows.Foundation.Point(bottomRadius, height)
-        });
-        figure.Segments.Add(new BezierSegment
-        {
-            Point1 = new Windows.Foundation.Point(bottomRadius - 14, height),
-            Point2 = new Windows.Foundation.Point(0, height - bottomRadius + 14),
-            Point3 = new Windows.Foundation.Point(0, height - bottomRadius)
-        });
-        figure.Segments.Add(new LineSegment
-        {
-            Point = new Windows.Foundation.Point(0, topRadius)
+            Point1 = new Windows.Foundation.Point(width - earDepth, height - bottomRadius + bottomControl),
+            Point2 = new Windows.Foundation.Point(width - earDepth - bottomRadius + bottomControl, height),
+            Point3 = new Windows.Foundation.Point(width - earDepth - bottomRadius, height)
         });
 
-        // Top-left inverse corner mirrors the right-hand curve.
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(earDepth + bottomRadius, height)
+        });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(curve, topRadius - curve),
-            Point2 = new Windows.Foundation.Point(topRadius - curve, curve),
-            Point3 = new Windows.Foundation.Point(topRadius, 0)
+            Point1 = new Windows.Foundation.Point(earDepth + bottomRadius - bottomControl, height),
+            Point2 = new Windows.Foundation.Point(earDepth, height - bottomRadius + bottomControl),
+            Point3 = new Windows.Foundation.Point(earDepth, height - bottomRadius)
+        });
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(earDepth, earDepth)
+        });
+
+        // Mirrored concave transition on the left-hand ear.
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(earDepth, earDepth * 0.18),
+            Point2 = new Windows.Foundation.Point(earDepth * 0.18, 0),
+            Point3 = new Windows.Foundation.Point(0, 0)
         });
 
         var geometry = new PathGeometry();
