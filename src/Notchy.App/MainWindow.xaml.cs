@@ -187,19 +187,59 @@ public sealed partial class MainWindow : Window
 
     private void UpdateIslandShape(int width, int height)
     {
-        const int radius = 26;
-        string geometry =
-            $"M {radius},0 " +
-            $"L {width - radius},0 " +
-            $"A {radius},{radius} 0 0 1 {width},{radius} " +
-            $"L {width},{height - radius} " +
-            $"A {radius},{radius} 0 0 0 {width - radius},{height} " +
-            $"L {radius},{height} " +
-            $"A {radius},{radius} 0 0 0 0,{height - radius} " +
-            $"L 0,{radius} " +
-            $"A {radius},{radius} 0 0 1 {radius},0 Z";
+        const double radius = 26;
+        const double curve = 14;
 
-        IslandShape.Data = Geometry.Parse(geometry);
+        var figure = new PathFigure
+        {
+            StartPoint = new Windows.Foundation.Point(radius, 0),
+            IsClosed = true
+        };
+
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(width - radius, 0)
+        });
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(width - radius + curve, 0),
+            Point2 = new Windows.Foundation.Point(width, radius - curve),
+            Point3 = new Windows.Foundation.Point(width, radius)
+        });
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(width, height - radius)
+        });
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(width, height - radius + curve),
+            Point2 = new Windows.Foundation.Point(width - radius + curve, height),
+            Point3 = new Windows.Foundation.Point(width - radius, height)
+        });
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(radius, height)
+        });
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(radius - curve, height),
+            Point2 = new Windows.Foundation.Point(0, height - radius + curve),
+            Point3 = new Windows.Foundation.Point(0, height - radius)
+        });
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(0, radius)
+        });
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(0, radius - curve),
+            Point2 = new Windows.Foundation.Point(radius - curve, 0),
+            Point3 = new Windows.Foundation.Point(radius, 0)
+        });
+
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        IslandShape.Data = geometry;
     }
 
     private void AnimateSurface(double width, double height)
