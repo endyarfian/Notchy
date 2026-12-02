@@ -8,7 +8,7 @@
           PointerEntered="OnPointerEntered"
           PointerExited="OnPointerExited">
         <Grid x:Name="IslandSurface"
-              Width="460"
+              Width="176"
               Height="54"
               HorizontalAlignment="Center"
               VerticalAlignment="Top">
@@ -22,7 +22,7 @@
                   VerticalAlignment="Top" />
             <Grid>
                 <Grid x:Name="Header"
-                      Padding="22,0"
+                      Padding="12,0"
                       Tapped="OnHeaderTapped">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />

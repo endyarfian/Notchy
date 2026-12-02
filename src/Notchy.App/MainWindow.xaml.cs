@@ -31,13 +31,21 @@ public sealed partial class MainWindow : Window
     private const int SmCxScreen = 0;
     private static readonly IntPtr HwndTopmost = new(-1);
 
-    private const int CompactWidth = 460;
+    private const double EarRadius = 12.0;
+    private const double CompactNotchWidth = 152.0;
+    private const double ExpandedNotchWidth = 556.0;
     private const int CompactHeight = 54;
-    private const int ExpandedWidth = 580;
     private const int ExpandedHeight = 300;
+    private const int ShapeAnimationDurationMs = 260;
 
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _clockTimer;
+    private readonly DispatcherTimer _shapeAnimationTimer;
+    private DateTime _shapeAnimationStartedAt;
+    private double _shapeAnimationStartWidth;
+    private double _shapeAnimationStartHeight;
+    private double _shapeAnimationTargetWidth;
+    private double _shapeAnimationTargetHeight;
     private bool _isExpanded;
     private bool _isPinned;
 
@@ -67,6 +75,12 @@ public sealed partial class MainWindow : Window
         _clockTimer.Tick += (_, _) => UpdateClock();
         UpdateClock();
         _clockTimer.Start();
+
+        _shapeAnimationTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(16)
+        };
+        _shapeAnimationTimer.Tick += (_, _) => UpdateShapeAnimation();
     }
 
     /// <summary>
@@ -119,8 +133,13 @@ public sealed partial class MainWindow : Window
             ref noBorderColor,
             sizeof(int));
 
-        UpdateIslandShape(CompactWidth, CompactHeight);
-        ResizeAndCenter(CompactWidth, CompactHeight);
+        IslandSurface.Width = CompactNotchWidth + (EarRadius * 2);
+        IslandSurface.Height = CompactHeight;
+        StateText.Visibility = Visibility.Collapsed;
+        UpdateIslandShape(CompactNotchWidth, CompactHeight);
+        ResizeAndCenter(
+            (int)Math.Round(CompactNotchWidth + (EarRadius * 2)),
+            CompactHeight);
     }
 
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
@@ -185,126 +204,112 @@ public sealed partial class MainWindow : Window
 
     private void SetExpanded(bool expanded)
     {
-        if (_isExpanded == expanded)
-        {
-            return;
-        }
-
+        if (_isExpanded == expanded) return;
         _isExpanded = expanded;
-        int targetWidth = expanded ? ExpandedWidth : CompactWidth;
-        int targetHeight = expanded ? ExpandedHeight : CompactHeight;
-
-        IslandSurface.Height = targetHeight;
+        double targetNotchWidth = expanded ? ExpandedNotchWidth : CompactNotchWidth;
+        double targetWindowWidth = targetNotchWidth + (EarRadius * 2);
+        double targetHeight = expanded ? ExpandedHeight : CompactHeight;
         Header.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
         ExpandedPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-        UpdateIslandShape(targetWidth, targetHeight);
         ExpandedPanel.Opacity = expanded ? 1 : 0;
-        StateText.Text = expanded ? "QUICK GLANCE" : "AT A GLANCE";
-
-        ResizeAndCenter(targetWidth, targetHeight);
-        AnimateSurface(targetWidth, targetHeight);
+        StateText.Visibility = Visibility.Collapsed;
+        AnimateSurface(targetWindowWidth, targetHeight);
     }
 
-    private void UpdateIslandShape(int surfaceWidth, int surfaceHeight)
+    private void UpdateIslandShape(double notchWidth, double surfaceHeight)
     {
-        // Direct WinUI translation of the supplied Canvas drawNotch().
-        // The Canvas is the whole island surface. The notch body spans
-        // surfaceWidth - 2 * earRadius, so the two ear curves meet the
-        // left and right edges of the surface exactly.
-        const double earRadius = 12.0;
-        const double bottomRadius = 12.0;
-
+        // notchWidth is the body width from drawNotch(), excluding both ears.
+        double surfaceWidth = notchWidth + (EarRadius * 2);
         double centerX = surfaceWidth / 2.0;
-        double notchWidth = surfaceWidth - (2.0 * earRadius);
-        double halfW = notchWidth / 2.0;
-        double leftX = centerX - halfW;
-        double rightX = centerX + halfW;
+        double leftX = centerX - (notchWidth / 2.0);
+        double rightX = centerX + (notchWidth / 2.0);
         double topY = 0.0;
         double bottomY = topY + surfaceHeight;
+        const double bottomRadius = 12.0;
 
         var figure = new PathFigure
         {
-            // ctx.moveTo(leftX - earRadius, topY)
-            StartPoint = new Windows.Foundation.Point(leftX - earRadius, topY),
+            StartPoint = new Windows.Foundation.Point(leftX - EarRadius, topY),
             IsClosed = true,
             IsFilled = true
         };
-
-        // ctx.quadraticCurveTo(leftX, topY, leftX, topY + earRadius)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(leftX, topY),
-            Point2 = new Windows.Foundation.Point(leftX, topY + earRadius)
+            Point2 = new Windows.Foundation.Point(leftX, topY + EarRadius)
         });
-
-        // ctx.lineTo(leftX, bottomY - bottomRadius)
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(leftX, bottomY - bottomRadius)
         });
-
-        // ctx.quadraticCurveTo(leftX, bottomY, leftX + bottomRadius, bottomY)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(leftX, bottomY),
             Point2 = new Windows.Foundation.Point(leftX + bottomRadius, bottomY)
         });
-
-        // ctx.lineTo(rightX - bottomRadius, bottomY)
         figure.Segments.Add(new LineSegment
         {
             Point = new Windows.Foundation.Point(rightX - bottomRadius, bottomY)
         });
-
-        // ctx.quadraticCurveTo(rightX, bottomY, rightX, bottomY - bottomRadius)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(rightX, bottomY),
             Point2 = new Windows.Foundation.Point(rightX, bottomY - bottomRadius)
         });
-
-        // ctx.lineTo(rightX, topY + earRadius)
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(rightX, topY + earRadius)
+            Point = new Windows.Foundation.Point(rightX, topY + EarRadius)
         });
-
-        // ctx.quadraticCurveTo(rightX, topY, rightX + earRadius, topY)
         figure.Segments.Add(new QuadraticBezierSegment
         {
             Point1 = new Windows.Foundation.Point(rightX, topY),
-            Point2 = new Windows.Foundation.Point(rightX + earRadius, topY)
+            Point2 = new Windows.Foundation.Point(rightX + EarRadius, topY)
         });
 
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
-
-        // Keep the path in the same coordinate space as the Canvas surface.
         IslandShape.Stretch = Stretch.None;
         IslandShape.Width = surfaceWidth;
         IslandShape.Height = surfaceHeight;
         IslandShape.Data = geometry;
     }
 
-    private void AnimateSurface(double width, double height)
+    private void AnimateSurface(double targetWidth, double targetHeight)
     {
-        var storyboard = new Storyboard
-        {
-            Duration = new Duration(TimeSpan.FromMilliseconds(180))
-        };
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        _shapeAnimationTimer.Stop();
+        _shapeAnimationStartWidth = IslandSurface.Width;
+        _shapeAnimationStartHeight = IslandSurface.Height;
+        _shapeAnimationTargetWidth = targetWidth;
+        _shapeAnimationTargetHeight = targetHeight;
+        _shapeAnimationStartedAt = DateTime.UtcNow;
+        _shapeAnimationTimer.Start();
+    }
 
-        var widthAnimation = new DoubleAnimation
-        {
-            To = width,
-            Duration = new Duration(TimeSpan.FromMilliseconds(180)),
-            EasingFunction = easing
-        };
-        Storyboard.SetTarget(widthAnimation, IslandSurface);
-        Storyboard.SetTargetProperty(widthAnimation, "Width");
-        storyboard.Children.Add(widthAnimation);
+    private void UpdateShapeAnimation()
+    {
+        double elapsed = (DateTime.UtcNow - _shapeAnimationStartedAt).TotalMilliseconds;
+        double progress = Math.Clamp(elapsed / ShapeAnimationDurationMs, 0.0, 1.0);
+        double eased = 1.0 - Math.Pow(1.0 - progress, 3.0);
+        double width = _shapeAnimationStartWidth
+            + ((_shapeAnimationTargetWidth - _shapeAnimationStartWidth) * eased);
+        double height = _shapeAnimationStartHeight
+            + ((_shapeAnimationTargetHeight - _shapeAnimationStartHeight) * eased);
 
-        storyboard.Begin();
+        IslandSurface.Width = width;
+        IslandSurface.Height = height;
+        UpdateIslandShape(width - (EarRadius * 2), height);
+        ResizeAndCenter((int)Math.Round(width), (int)Math.Round(height));
+
+        if (progress >= 1.0)
+        {
+            _shapeAnimationTimer.Stop();
+            IslandSurface.Width = _shapeAnimationTargetWidth;
+            IslandSurface.Height = _shapeAnimationTargetHeight;
+            UpdateIslandShape(_shapeAnimationTargetWidth - (EarRadius * 2), _shapeAnimationTargetHeight);
+            ResizeAndCenter(
+                (int)Math.Round(_shapeAnimationTargetWidth),
+                (int)Math.Round(_shapeAnimationTargetHeight));
+        }
     }
 
     private void ResizeAndCenter(int width, int height)
