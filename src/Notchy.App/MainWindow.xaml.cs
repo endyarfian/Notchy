@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -333,79 +332,9 @@ public sealed partial class MainWindow : Window
             height,
             SwpNoActivate | SwpFrameChanged | SwpShowWindow);
 
-        // Clip the native HWND to the same silhouette drawn by IslandShape.
-        // Without this, transparent XAML backgrounds can still leave a
-        // rectangular WinUI window surface visible on some Windows builds.
-        ApplyWindowRegion(hwnd, width, height);
-    }
-
-    private static void ApplyWindowRegion(IntPtr hwnd, int width, int height)
-    {
-        if (width <= (EarRadius * 2) || height <= 0)
-        {
-            return;
-        }
-
-        double leftX = EarRadius;
-        double rightX = width - EarRadius;
-        double bottomY = height;
-        const double bottomRadius = 28.0;
-        const int curveSteps = 16;
-        var points = new List<NativePoint>(curveSteps * 4 + 8);
-
-        AddPoint(points, 0, 0);
-        AddQuadratic(points, 0, 0, leftX, 0, leftX, EarRadius, curveSteps);
-        AddPoint(points, leftX, bottomY - bottomRadius);
-        AddQuadratic(points, leftX, bottomY - bottomRadius, leftX, bottomY,
-            leftX + bottomRadius, bottomY, curveSteps);
-        AddPoint(points, rightX - bottomRadius, bottomY);
-        AddQuadratic(points, rightX - bottomRadius, bottomY, rightX, bottomY,
-            rightX, bottomY - bottomRadius, curveSteps);
-        AddPoint(points, rightX, EarRadius);
-        AddQuadratic(points, rightX, EarRadius, rightX, 0, width, 0, curveSteps);
-
-        NativePoint[] polygon = points.ToArray();
-        IntPtr region = CreatePolygonRgn(polygon, polygon.Length, 2); // WINDING
-        if (region == IntPtr.Zero)
-        {
-            return;
-        }
-
-        // SetWindowRgn takes ownership of the HRGN when it succeeds.
-        if (SetWindowRgn(hwnd, region, true) == 0)
-        {
-            DeleteObject(region);
-        }
-    }
-
-    private static void AddPoint(List<NativePoint> points, double x, double y)
-    {
-        points.Add(new NativePoint
-        {
-            X = (int)Math.Round(x),
-            Y = (int)Math.Round(y)
-        });
-    }
-
-    private static void AddQuadratic(
-        List<NativePoint> points,
-        double x0, double y0,
-        double x1, double y1,
-        double x2, double y2,
-        int steps)
-    {
-        for (int i = 1; i <= steps; i++)
-        {
-            double t = (double)i / steps;
-            double oneMinusT = 1.0 - t;
-            double x = (oneMinusT * oneMinusT * x0)
-                + (2.0 * oneMinusT * t * x1)
-                + (t * t * x2);
-            double y = (oneMinusT * oneMinusT * y0)
-                + (2.0 * oneMinusT * t * y1)
-                + (t * t * y2);
-            AddPoint(points, x, y);
-        }
+        // Keep the HWND rectangular and let the WinUI compositor render the
+        // antialiased Path over the DWM glass frame. HRGN clipping is deliberately
+        // avoided because native regions have hard, integer-pixel edges.
     }
 
     private void UpdateClock()
@@ -423,26 +352,6 @@ public sealed partial class MainWindow : Window
         public int Top;
         public int Bottom;
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativePoint
-    {
-        public int X;
-        public int Y;
-    }
-
-    [DllImport("gdi32.dll", SetLastError = true)]
-    private static extern IntPtr CreatePolygonRgn(
-        [In] NativePoint[] points,
-        int pointCount,
-        int fillMode);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool redraw);
-
-    [DllImport("gdi32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DeleteObject(IntPtr hObject);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     private static extern IntPtr GetWindowLongPtrW(IntPtr hWnd, int nIndex);
