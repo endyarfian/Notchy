@@ -169,6 +169,7 @@ public sealed partial class MainWindow : Window
         }
 
         _isExpanded = expanded;
+        IslandSurface.Height = expanded ? ExpandedHeight : CompactHeight;
         ExpandedPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
         ExpandedPanel.Opacity = expanded ? 1 : 0;
         StateText.Text = expanded ? "QUICK GLANCE" : "AT A GLANCE";
@@ -199,16 +200,6 @@ public sealed partial class MainWindow : Window
         Storyboard.SetTarget(widthAnimation, IslandSurface);
         Storyboard.SetTargetProperty(widthAnimation, "Width");
         storyboard.Children.Add(widthAnimation);
-
-        var heightAnimation = new DoubleAnimation
-        {
-            To = height,
-            Duration = new Duration(TimeSpan.FromMilliseconds(180)),
-            EasingFunction = easing
-        };
-        Storyboard.SetTarget(heightAnimation, IslandSurface);
-        Storyboard.SetTargetProperty(heightAnimation, "Height");
-        storyboard.Children.Add(heightAnimation);
 
         storyboard.Begin();
     }
