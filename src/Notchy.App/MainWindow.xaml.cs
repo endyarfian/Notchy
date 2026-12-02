@@ -99,16 +99,24 @@ public sealed partial class MainWindow : Window
         };
         DwmExtendFrameIntoClientArea(hwnd, ref margins);
 
-        // Ask DWM to antialias the native window corners. The XAML Path
-        // supplies the larger visual radius; HRGN clipping is intentionally
-        // avoided because it rasterizes the edge on integer pixels.
+        // Disable DWM's native rounded-window clipping so it cannot
+        // round off the custom SVG-style upper ear silhouette.
         const int DwmwaWindowCornerPreference = 33;
-        const int DwmwcpRound = 2;
-        int cornerPreference = DwmwcpRound;
+        const int DwmwcpDoNotRound = 1;
+        int cornerPreference = DwmwcpDoNotRound;
         DwmSetWindowAttribute(
             hwnd,
             DwmwaWindowCornerPreference,
             ref cornerPreference,
+            sizeof(int));
+
+        // Remove the native DWM outline; the notch is drawn only by IslandShape.
+        const int DwmwaBorderColor = 34;
+        int noBorderColor = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE
+        DwmSetWindowAttribute(
+            hwnd,
+            DwmwaBorderColor,
+            ref noBorderColor,
             sizeof(int));
 
         UpdateIslandShape(CompactWidth, CompactHeight);

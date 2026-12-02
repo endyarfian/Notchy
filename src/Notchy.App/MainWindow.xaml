@@ -14,6 +14,8 @@
               VerticalAlignment="Top">
             <Path x:Name="IslandShape"
                   Fill="#FF050507"
+                  Stroke="Transparent"
+                  StrokeThickness="0"
                   Stretch="None"
                   IsHitTestVisible="False"
                   HorizontalAlignment="Left"
