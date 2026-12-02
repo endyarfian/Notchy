@@ -257,6 +257,11 @@ public sealed partial class MainWindow : Window
             Point = new Windows.Foundation.Point(x236, sideStart)
         });
 
+        figure.Segments.Add(new LineSegment
+        {
+            Point = new Windows.Foundation.Point(x236, topCurveEnd)
+        });
+
         // Right inverse ear: Q 236 0 248 0.
         figure.Segments.Add(new QuadraticBezierSegment
         {
