@@ -356,10 +356,10 @@ public sealed partial class MainWindow : Window
         AddPoint(points, 0, 0);
         AddQuadratic(points, 0, 0, leftX, 0, leftX, EarRadius, curveSteps);
         AddPoint(points, leftX, bottomY - bottomRadius);
-        AddQuadratic(points, leftX, bottomY, leftX + bottomRadius, bottomY,
+        AddQuadratic(points, leftX, bottomY - bottomRadius, leftX, bottomY,
             leftX + bottomRadius, bottomY, curveSteps);
         AddPoint(points, rightX - bottomRadius, bottomY);
-        AddQuadratic(points, rightX, bottomY, rightX, bottomY - bottomRadius,
+        AddQuadratic(points, rightX - bottomRadius, bottomY, rightX, bottomY,
             rightX, bottomY - bottomRadius, curveSteps);
         AddPoint(points, rightX, EarRadius);
         AddQuadratic(points, rightX, 0, width, 0, width, 0, curveSteps);
