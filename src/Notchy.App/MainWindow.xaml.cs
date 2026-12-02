@@ -199,54 +199,59 @@ public sealed partial class MainWindow : Window
 
     private void UpdateIslandShape(int width, int height)
     {
-        const double radius = 26;
-        const double curve = 14;
+        const double topRadius = 24;
+        const double bottomRadius = 26;
+        const double curve = 13.25;
 
         var figure = new PathFigure
         {
-            StartPoint = new Windows.Foundation.Point(radius, 0),
+            StartPoint = new Windows.Foundation.Point(topRadius, 0),
             IsClosed = true
         };
 
+        // Top-right inverse corner: the curve bends into the island surface.
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(width - radius, 0)
+            Point = new Windows.Foundation.Point(width - topRadius, 0)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width - radius + curve, 0),
-            Point2 = new Windows.Foundation.Point(width, radius - curve),
-            Point3 = new Windows.Foundation.Point(width, radius)
+            Point1 = new Windows.Foundation.Point(width - topRadius + curve, curve),
+            Point2 = new Windows.Foundation.Point(width - curve, topRadius - curve),
+            Point3 = new Windows.Foundation.Point(width, topRadius)
         });
+
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(width, height - radius)
+            Point = new Windows.Foundation.Point(width, height - bottomRadius)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width, height - radius + curve),
-            Point2 = new Windows.Foundation.Point(width - radius + curve, height),
-            Point3 = new Windows.Foundation.Point(width - radius, height)
+            Point1 = new Windows.Foundation.Point(width, height - bottomRadius + 14),
+            Point2 = new Windows.Foundation.Point(width - bottomRadius + 14, height),
+            Point3 = new Windows.Foundation.Point(width - bottomRadius, height)
         });
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(radius, height)
+            Point = new Windows.Foundation.Point(bottomRadius, height)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(radius - curve, height),
-            Point2 = new Windows.Foundation.Point(0, height - radius + curve),
-            Point3 = new Windows.Foundation.Point(0, height - radius)
+            Point1 = new Windows.Foundation.Point(bottomRadius - 14, height),
+            Point2 = new Windows.Foundation.Point(0, height - bottomRadius + 14),
+            Point3 = new Windows.Foundation.Point(0, height - bottomRadius)
         });
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(0, radius)
+            Point = new Windows.Foundation.Point(0, topRadius)
         });
+
+        // Top-left inverse corner mirrors the right-hand curve.
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(0, radius - curve),
-            Point2 = new Windows.Foundation.Point(radius - curve, 0),
-            Point3 = new Windows.Foundation.Point(radius, 0)
+            Point1 = new Windows.Foundation.Point(curve, topRadius - curve),
+            Point2 = new Windows.Foundation.Point(topRadius - curve, curve),
+            Point3 = new Windows.Foundation.Point(topRadius, 0)
         });
 
         var geometry = new PathGeometry();
