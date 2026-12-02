@@ -20,7 +20,9 @@
 - [ ] DPI, multi-monitor and fullscreen handling
 
 ## Phase 2 — Dynamic UI Engine
-- [ ] Page registry/navigation
+- [x] Initial page registry for Overview, Music, Focus and System
+- [x] Basic page navigation in the expanded panel
+- [x] Persist the selected page in a local JSON settings file
 - [ ] Enable/disable/reorder pages
 - [ ] Widget contracts and compact/expanded presentation
 - [ ] Settings shell and JSON preferences

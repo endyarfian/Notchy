@@ -86,7 +86,7 @@ public sealed partial class MainWindow
     private async void InitializePageNavigation()
     {
         NotchySettings settings = await _settingsStore.LoadAsync();
-        SelectPage(settings.SelectedPageId, persist: false);
+        SelectPage(settings.SelectedPageId);
     }
 
     private async void OnPageTabClicked(object sender, RoutedEventArgs e)
@@ -94,11 +94,11 @@ public sealed partial class MainWindow
         if (sender is not Button button || button.Tag is not string pageId)
             return;
 
-        SelectPage(pageId, persist: true);
+        SelectPage(pageId);
         await _settingsStore.SaveAsync(new NotchySettings { SelectedPageId = _selectedPageId });
     }
 
-    private void SelectPage(string pageId, bool persist)
+    private void SelectPage(string pageId)
     {
         NotchyPageDefinition page = NotchyPageRegistry.Get(pageId);
         _selectedPageId = page.Id;
@@ -111,7 +111,5 @@ public sealed partial class MainWindow
         CardThreeLabel.Text = page.ThirdLabel;
         CardThreeValue.Text = page.ThirdValue;
 
-        if (persist)
-            _ = _settingsStore.SaveAsync(new NotchySettings { SelectedPageId = _selectedPageId });
     }
 }

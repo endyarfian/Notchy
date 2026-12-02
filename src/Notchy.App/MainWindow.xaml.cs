@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
     private const int CompactWidth = 460;
     private const int CompactHeight = 54;
     private const int ExpandedWidth = 580;
-    private const int ExpandedHeight = 246;
+    private const int ExpandedHeight = 300;
 
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _clockTimer;

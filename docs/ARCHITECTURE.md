@@ -21,7 +21,7 @@ Notchy/
 └── README.md
 ```
 
-As the codebase grows, split into:
+Current Phase 2 implementation adds a lightweight page registry for Overview, Music, Focus and System. The selected page is persisted as JSON under the user's LocalAppData\\Notchy folder. This is an initial navigation foundation; configurable page ordering, enable/disable controls, and widget contracts are still pending.\n\nAs the codebase grows, split into:
 - **Notchy.Core:** domain models, settings contracts and page/widget abstractions.
 - **Notchy.Platform.Windows:** Win32, monitor, media session, power and system integrations.
 - **Notchy.Features:** media, productivity, prayer, shelf and hardware-monitor modules.
