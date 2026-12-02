@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Shapes;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using WinRT.Interop;
@@ -189,14 +188,14 @@ public sealed partial class MainWindow : Window
     private void UpdateIslandShape(int width, int height)
     {
         const int radius = 26;
-        string geometry = FormattableString.Invariant(
+        string geometry =
             $"M {radius},0 " +
             $"L {width - radius},0 " +
             $"A {radius},{radius} 0 0 1 {width},{radius} " +
             $"L {width},{height - radius} " +
-            $"A {radius},{radius} 0 0 1 {width - radius},{height} " +
+            $"A {radius},{radius} 0 0 0 {width - radius},{height} " +
             $"L {radius},{height} " +
-            $"A {radius},{radius} 0 0 1 0,{height - radius} " +
+            $"A {radius},{radius} 0 0 0 0,{height - radius} " +
             $"L 0,{radius} " +
             $"A {radius},{radius} 0 0 1 {radius},0 Z");
 
