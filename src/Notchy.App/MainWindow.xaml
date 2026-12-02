@@ -7,13 +7,17 @@
           Background="Transparent"
           PointerEntered="OnPointerEntered"
           PointerExited="OnPointerExited">
-        <Border x:Name="IslandSurface"
-                Width="460"
-                Height="54"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Top"
-                Background="#FF050507"
-                CornerRadius="0,0,26,26">
+        <Grid x:Name="IslandSurface"
+              Width="460"
+              Height="54"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Top">
+            <Path x:Name="IslandShape"
+                  Fill="#FF050507"
+                  Stretch="None"
+                  IsHitTestVisible="False"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top" />
             <Grid>
                 <Grid x:Name="Header"
                       Padding="22,0"
@@ -218,6 +222,6 @@
                     </Grid>
                 </Grid>
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </Window>
