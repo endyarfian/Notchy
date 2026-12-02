@@ -362,7 +362,7 @@ public sealed partial class MainWindow : Window
         AddQuadratic(points, rightX - bottomRadius, bottomY, rightX, bottomY,
             rightX, bottomY - bottomRadius, curveSteps);
         AddPoint(points, rightX, EarRadius);
-        AddQuadratic(points, rightX, 0, width, 0, width, 0, curveSteps);
+        AddQuadratic(points, rightX, EarRadius, rightX, 0, width, 0, curveSteps);
 
         NativePoint[] polygon = points.ToArray();
         IntPtr region = CreatePolygonRgn(polygon, polygon.Length, 2); // WINDING
