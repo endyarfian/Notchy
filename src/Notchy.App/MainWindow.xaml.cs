@@ -38,6 +38,7 @@ public sealed partial class MainWindow : Window
 
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _clockTimer;
+    private Storyboard? _surfaceStoryboard;
     private bool _isExpanded;
     private bool _isPinned;
 
@@ -183,70 +184,87 @@ public sealed partial class MainWindow : Window
         }
 
         _isExpanded = expanded;
+        _surfaceStoryboard?.Stop();
+
         int targetWidth = expanded ? ExpandedWidth : CompactWidth;
         int targetHeight = expanded ? ExpandedHeight : CompactHeight;
 
-        IslandSurface.Height = targetHeight;
-        Header.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
-        ExpandedPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-        UpdateIslandShape(targetWidth, targetHeight);
-        ExpandedPanel.Opacity = expanded ? 1 : 0;
-        StateText.Text = expanded ? "QUICK GLANCE" : "AT A GLANCE";
+        // The HWND grows before the visual expands so the animated surface
+        // always has room. When collapsing, shrink the HWND only after the
+        // visual animation completes to avoid clipping the rounded edge.
+        if (expanded)
+        {
+            ResizeAndCenter(ExpandedWidth, ExpandedHeight);
+        }
 
-        ResizeAndCenter(targetWidth, targetHeight);
-        AnimateSurface(targetWidth, targetHeight);
+        Header.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
+        if (expanded)
+        {
+            ExpandedPanel.Visibility = Visibility.Visible;
+        }
+
+        StateText.Text = expanded ? "QUICK GLANCE" : "AT A GLANCE";
+        UpdateIslandShape(targetWidth, targetHeight);
+        AnimateSurface(targetWidth, targetHeight, expanded);
     }
 
     private void UpdateIslandShape(int width, int height)
     {
-        const double radius = 26;
+        const double topRadius = 28;
+        const double bottomRadius = 26;
+        const double inverseDepth = 13;
         const double curve = 14;
 
         var figure = new PathFigure
         {
-            StartPoint = new Windows.Foundation.Point(radius, 0),
+            StartPoint = new Windows.Foundation.Point(topRadius, 0),
             IsClosed = true
         };
 
+        // Top-right inverse corner: the curve turns inward before meeting
+        // the side wall, creating the concave shoulder of the notch.
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(width - radius, 0)
+            Point = new Windows.Foundation.Point(width - topRadius, 0)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width - radius + curve, 0),
-            Point2 = new Windows.Foundation.Point(width, radius - curve),
-            Point3 = new Windows.Foundation.Point(width, radius)
+            Point1 = new Windows.Foundation.Point(width - topRadius + inverseDepth, 0),
+            Point2 = new Windows.Foundation.Point(width, inverseDepth),
+            Point3 = new Windows.Foundation.Point(width, topRadius)
         });
+
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(width, height - radius)
+            Point = new Windows.Foundation.Point(width, height - bottomRadius)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(width, height - radius + curve),
-            Point2 = new Windows.Foundation.Point(width - radius + curve, height),
-            Point3 = new Windows.Foundation.Point(width - radius, height)
+            Point1 = new Windows.Foundation.Point(width, height - bottomRadius + curve),
+            Point2 = new Windows.Foundation.Point(width - bottomRadius + curve, height),
+            Point3 = new Windows.Foundation.Point(width - bottomRadius, height)
         });
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(radius, height)
+            Point = new Windows.Foundation.Point(bottomRadius, height)
         });
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(radius - curve, height),
-            Point2 = new Windows.Foundation.Point(0, height - radius + curve),
-            Point3 = new Windows.Foundation.Point(0, height - radius)
+            Point1 = new Windows.Foundation.Point(bottomRadius - curve, height),
+            Point2 = new Windows.Foundation.Point(0, height - bottomRadius + curve),
+            Point3 = new Windows.Foundation.Point(0, height - bottomRadius)
         });
         figure.Segments.Add(new LineSegment
         {
-            Point = new Windows.Foundation.Point(0, radius)
+            Point = new Windows.Foundation.Point(0, topRadius)
         });
+
+        // Top-left inverse corner mirrors the right-hand shoulder.
         figure.Segments.Add(new BezierSegment
         {
-            Point1 = new Windows.Foundation.Point(0, radius - curve),
-            Point2 = new Windows.Foundation.Point(radius - curve, 0),
-            Point3 = new Windows.Foundation.Point(radius, 0)
+            Point1 = new Windows.Foundation.Point(0, inverseDepth),
+            Point2 = new Windows.Foundation.Point(topRadius - inverseDepth, 0),
+            Point3 = new Windows.Foundation.Point(topRadius, 0)
         });
 
         var geometry = new PathGeometry();
@@ -254,24 +272,73 @@ public sealed partial class MainWindow : Window
         IslandShape.Data = geometry;
     }
 
-    private void AnimateSurface(double width, double height)
+    private void AnimateSurface(double width, double height, bool expanded)
     {
-        var storyboard = new Storyboard
-        {
-            Duration = new Duration(TimeSpan.FromMilliseconds(180))
-        };
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        const double durationMs = 360;
 
+        double currentWidth = IslandSurface.Width;
+        double currentHeight = IslandSurface.Height;
+
+        if (double.IsNaN(currentWidth) || currentWidth <= 0)
+        {
+            currentWidth = CompactWidth;
+        }
+
+        if (double.IsNaN(currentHeight) || currentHeight <= 0)
+        {
+            currentHeight = CompactHeight;
+        }
+
+        var easing = new CubicEase
+        {
+            EasingMode = EasingMode.EaseInOut
+        };
+
+        var storyboard = new Storyboard();
         var widthAnimation = new DoubleAnimation
         {
+            From = currentWidth,
             To = width,
-            Duration = new Duration(TimeSpan.FromMilliseconds(180)),
+            Duration = new Duration(TimeSpan.FromMilliseconds(durationMs)),
             EasingFunction = easing
         };
         Storyboard.SetTarget(widthAnimation, IslandSurface);
         Storyboard.SetTargetProperty(widthAnimation, "Width");
         storyboard.Children.Add(widthAnimation);
 
+        var heightAnimation = new DoubleAnimation
+        {
+            From = currentHeight,
+            To = height,
+            Duration = new Duration(TimeSpan.FromMilliseconds(durationMs)),
+            EasingFunction = easing
+        };
+        Storyboard.SetTarget(heightAnimation, IslandSurface);
+        Storyboard.SetTargetProperty(heightAnimation, "Height");
+        storyboard.Children.Add(heightAnimation);
+
+        var opacityAnimation = new DoubleAnimation
+        {
+            From = expanded ? 0 : ExpandedPanel.Opacity,
+            To = expanded ? 1 : 0,
+            Duration = new Duration(TimeSpan.FromMilliseconds(expanded ? 260 : 150)),
+            BeginTime = TimeSpan.FromMilliseconds(expanded ? 100 : 0),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(opacityAnimation, ExpandedPanel);
+        Storyboard.SetTargetProperty(opacityAnimation, "Opacity");
+        storyboard.Children.Add(opacityAnimation);
+
+        storyboard.Completed += (_, _) =>
+        {
+            if (!expanded)
+            {
+                ExpandedPanel.Visibility = Visibility.Collapsed;
+                ResizeAndCenter(CompactWidth, CompactHeight);
+            }
+        };
+
+        _surfaceStoryboard = storyboard;
         storyboard.Begin();
     }
 
