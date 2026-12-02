@@ -9,9 +9,9 @@
 - [ ] Tested installer and stable release
 
 ## Phase 1 — Notch Foundation
-- [ ] WinUI 3 solution and app lifecycle
-- [ ] Transparent, borderless, topmost notch window
-- [ ] Top-center positioning on selected display
+- [x] WinUI 3 solution and app lifecycle
+- [x] Borderless, transparent, topmost notch window (initial implementation)
+- [x] Top-center positioning on the primary display
 - [ ] Compact and expanded states
 - [ ] Hover/click and smooth animation
 - [ ] DPI, multi-monitor and fullscreen handling

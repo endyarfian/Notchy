@@ -37,7 +37,12 @@ As the codebase grows, split into:
 6. Settings/data are persisted behind repository abstractions.
 
 ## Window requirements
-Borderless transparent surface; controlled rounded geometry; topmost without permanently stealing focus; position based on selected display/work area and DPI; recover from display/resolution/DPI/sleep changes; explicit hit-test regions; respect fullscreen-hide setting.
+- The Phase 1 shell uses a borderless Win32 popup window with a transparent DWM client frame.
+- The classic notch is flush with the top edge, centered on the primary display and kept topmost.
+- The initial surface is 460 x 54 physical pixels, with a 460 x 46 XAML pill whose lower corners are rounded.
+- The first implementation hides the taskbar/Alt+Tab entry using the tool-window extended style.
+- Primary-display placement is an initial milestone only. DPI-aware sizing, monitor selection, display changes, fullscreen behavior, focus policy and interactive hit-test regions remain follow-up work.
+- Avoid permanently stealing keyboard focus; topmost must not mean modal.
 
 ## Hardware monitoring
 Prefer documented Windows counters/APIs. Do not assume every laptop exposes CPU/GPU temperature. Optional vendor-specific providers require separate evaluation. Poll slowly, cache readings and release native resources deterministically.

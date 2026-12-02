@@ -15,5 +15,10 @@ public partial class App : Application
     {
         _window = new MainWindow();
         _window.Activate();
+
+        if (_window is MainWindow notchWindow)
+        {
+            notchWindow.ConfigureNotchWindow();
+        }
     }
 }
