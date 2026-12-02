@@ -39,8 +39,10 @@ As the codebase grows, split into:
 ## Window requirements
 - The Phase 1 shell uses a borderless Win32 popup window with a transparent DWM client frame.
 - The classic notch is flush with the top edge, centered on the primary display and kept topmost.
-- The initial surface is 460 x 54 physical pixels, with a 460 x 46 XAML pill whose lower corners are rounded.
-- The first implementation hides the taskbar/Alt+Tab entry using the tool-window extended style.
+- Compact mode uses a 460 x 54 surface; expanded mode uses a 580 x 246 surface.
+- The initial implementation hides the taskbar/Alt+Tab entry using the tool-window extended style.
+- Hover expands the panel; leaving the window starts a short delayed collapse. Clicking the header toggles a pinned expanded state; the panel also exposes Keep open/Unpin and Collapse actions.
+- The clock and date are local system time. They are presentation only; no external data is fabricated.
 - Primary-display placement is an initial milestone only. DPI-aware sizing, monitor selection, display changes, fullscreen behavior, focus policy and interactive hit-test regions remain follow-up work.
 - Avoid permanently stealing keyboard focus; topmost must not mean modal.
 

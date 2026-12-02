@@ -1,6 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Animation;
 using WinRT.Interop;
 
 namespace Notchy.App;
@@ -27,15 +30,45 @@ public sealed partial class MainWindow : Window
     private const int SmCxScreen = 0;
     private static readonly IntPtr HwndTopmost = new(-1);
 
+    private const int CompactWidth = 460;
+    private const int CompactHeight = 54;
+    private const int ExpandedWidth = 580;
+    private const int ExpandedHeight = 246;
+
+    private readonly DispatcherTimer _collapseTimer;
+    private readonly DispatcherTimer _clockTimer;
+    private bool _isExpanded;
+    private bool _isPinned;
+
     public MainWindow()
     {
         InitializeComponent();
         Title = "Notchy";
+
+        _collapseTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(420)
+        };
+        _collapseTimer.Tick += (_, _) =>
+        {
+            _collapseTimer.Stop();
+            if (!_isPinned)
+            {
+                SetExpanded(false);
+            }
+        };
+
+        _clockTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _clockTimer.Tick += (_, _) => UpdateClock();
+        UpdateClock();
+        _clockTimer.Start();
     }
 
     /// <summary>
-    /// Converts the WinUI window into a borderless, topmost classic notch.
-    /// The initial implementation targets the primary display.
+    /// Configures a borderless, topmost classic notch centered on the primary display.
     /// </summary>
     public void ConfigureNotchWindow()
     {
@@ -55,8 +88,6 @@ public sealed partial class MainWindow : Window
         extendedStyle |= WsExToolWindow;
         SetWindowLongPtrW(hwnd, GwlExStyle, new IntPtr(extendedStyle));
 
-        // Extend the DWM frame through the client area so the rounded XAML
-        // surface is drawn over a transparent window background.
         var margins = new Margins
         {
             Left = -1,
@@ -66,19 +97,147 @@ public sealed partial class MainWindow : Window
         };
         DwmExtendFrameIntoClientArea(hwnd, ref margins);
 
-        const int windowWidth = 460;
-        const int windowHeight = 54;
+        ResizeAndCenter(CompactWidth, CompactHeight);
+    }
+
+    private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _collapseTimer.Stop();
+        SetExpanded(true);
+    }
+
+    private void OnPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_isPinned)
+        {
+            _collapseTimer.Stop();
+            _collapseTimer.Start();
+        }
+    }
+
+    private void OnHeaderTapped(object sender, TappedRoutedEventArgs e)
+    {
+        _collapseTimer.Stop();
+        _isPinned = !_isPinned;
+        PinButton.Content = _isPinned ? "Unpin" : "Keep open";
+        InteractionHint.Text = _isPinned
+            ? "Notchy will stay expanded until you unpin it"
+            : "Hover to preview · click the header to keep open";
+
+        if (_isPinned)
+        {
+            SetExpanded(true);
+        }
+        else
+        {
+            SetExpanded(false);
+        }
+    }
+
+    private void OnPinClicked(object sender, RoutedEventArgs e)
+    {
+        _isPinned = !_isPinned;
+        PinButton.Content = _isPinned ? "Unpin" : "Keep open";
+        InteractionHint.Text = _isPinned
+            ? "Notchy will stay expanded until you unpin it"
+            : "Hover to preview · click the header to keep open";
+
+        if (_isPinned)
+        {
+            _collapseTimer.Stop();
+            SetExpanded(true);
+        }
+        else
+        {
+            SetExpanded(false);
+        }
+    }
+
+    private void OnCollapseClicked(object sender, RoutedEventArgs e)
+    {
+        _isPinned = false;
+        PinButton.Content = "Keep open";
+        SetExpanded(false);
+    }
+
+    private void SetExpanded(bool expanded)
+    {
+        if (_isExpanded == expanded)
+        {
+            return;
+        }
+
+        _isExpanded = expanded;
+        ExpandedPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        ExpandedPanel.Opacity = expanded ? 1 : 0;
+        StateText.Text = expanded ? "QUICK GLANCE" : "AT A GLANCE";
+
+        ResizeAndCenter(
+            expanded ? ExpandedWidth : CompactWidth,
+            expanded ? ExpandedHeight : CompactHeight);
+
+        AnimateSurface(
+            expanded ? ExpandedWidth : CompactWidth,
+            expanded ? ExpandedHeight : CompactHeight);
+    }
+
+    private void AnimateSurface(double width, double height)
+    {
+        var storyboard = new Storyboard
+        {
+            Duration = new Duration(TimeSpan.FromMilliseconds(180))
+        };
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        var widthAnimation = new DoubleAnimation
+        {
+            To = width,
+            Duration = new Duration(TimeSpan.FromMilliseconds(180)),
+            EasingFunction = easing
+        };
+        Storyboard.SetTarget(widthAnimation, IslandSurface);
+        Storyboard.SetTargetProperty(widthAnimation, "Width");
+        storyboard.Children.Add(widthAnimation);
+
+        var heightAnimation = new DoubleAnimation
+        {
+            To = height,
+            Duration = new Duration(TimeSpan.FromMilliseconds(180)),
+            EasingFunction = easing
+        };
+        Storyboard.SetTarget(heightAnimation, IslandSurface);
+        Storyboard.SetTargetProperty(heightAnimation, "Height");
+        storyboard.Children.Add(heightAnimation);
+
+        storyboard.Begin();
+    }
+
+    private void ResizeAndCenter(int width, int height)
+    {
+        IntPtr hwnd = WindowNative.GetWindowHandle(this);
+        if (hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
         int screenWidth = GetSystemMetrics(SmCxScreen);
-        int left = Math.Max(0, (screenWidth - windowWidth) / 2);
+        int left = Math.Max(0, (screenWidth - width) / 2);
 
         SetWindowPos(
             hwnd,
             HwndTopmost,
             left,
             0,
-            windowWidth,
-            windowHeight,
+            width,
+            height,
             SwpNoActivate | SwpFrameChanged | SwpShowWindow);
+    }
+
+    private void UpdateClock()
+    {
+        DateTime now = DateTime.Now;
+        ClockText.Text = now.ToString("HH:mm");
+        DateText.Text = now.ToString("dddd, d MMMM");
     }
 
     [StructLayout(LayoutKind.Sequential)]

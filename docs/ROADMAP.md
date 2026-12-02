@@ -12,8 +12,11 @@
 - [x] WinUI 3 solution and app lifecycle
 - [x] Borderless, transparent, topmost notch window (initial implementation)
 - [x] Top-center positioning on the primary display
-- [ ] Compact and expanded states
-- [ ] Hover/click and smooth animation
+- [x] Compact and expanded visual states
+- [x] Hover to expand and delayed collapse
+- [x] Click-to-pin expanded state and manual collapse
+- [x] Live local clock and date in the notch
+- [ ] Smoothly verified transitions on target Windows hardware
 - [ ] DPI, multi-monitor and fullscreen handling
 
 ## Phase 2 — Dynamic UI Engine
