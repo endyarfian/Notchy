@@ -31,9 +31,9 @@ public sealed partial class MainWindow : Window
     private const int SmCxScreen = 0;
     private static readonly IntPtr HwndTopmost = new(-1);
 
-    private const double EarRadius = 12.0;
+    private const double EarRadius = 32.0;
     private const double CompactNotchWidth = 152.0;
-    private const double ExpandedNotchWidth = 556.0;
+    private const double ExpandedNotchWidth = 516.0;
     private const int CompactHeight = 54;
     private const int ExpandedHeight = 300;
     private const int ShapeAnimationDurationMs = 260;
@@ -225,7 +225,7 @@ public sealed partial class MainWindow : Window
         double rightX = centerX + (notchWidth / 2.0);
         double topY = 0.0;
         double bottomY = topY + surfaceHeight;
-        const double bottomRadius = 12.0;
+        const double bottomRadius = 28.0;
 
         var figure = new PathFigure
         {
