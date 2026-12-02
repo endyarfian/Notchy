@@ -8,7 +8,8 @@
           PointerEntered="OnPointerEntered"
           PointerExited="OnPointerExited">
         <Grid x:Name="IslandSurface"
-              Width="176"
+              Background="Transparent"
+              Width="216"
               Height="54"
               HorizontalAlignment="Center"
               VerticalAlignment="Top">
